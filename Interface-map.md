@@ -51,7 +51,12 @@
 <a id="public-api"></a>
 ## 公共服务、HTTP 与客户端
 
-```mermaid
+[![图解 1（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Interface-map-1.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Interface-map-1.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 sequenceDiagram
   participant C as createEvidenceClient
   participant H as createEvidenceHandler
@@ -65,6 +70,8 @@ sequenceDiagram
   H-->>C: 数据或状态码和 error
   C-->>C: guard 通过返回数据 否则 null
 ```
+
+</details>
 
 **图表来源**：public-api 路由的 service、handler、client 声明与实现；图只概括分层，具体失败路径见[交互时序](System-views#sequence)。
 
@@ -112,7 +119,12 @@ sequenceDiagram
 
 规则说明见[标签与裁决账本](Tags-and-ledger)。最高有效层级、断言者最新立场、同级争议、经审核立场优先和禁止自审必须一起评估。不要把“改最低置信度”误当成只改一个默认数字：它可能改变历史断言当前生效结果。
 
-```mermaid
+[![图解 2（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Interface-map-2.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Interface-map-2.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart LR
   A[新增或移除断言] --> G{checkAssertion}
   G -->|允许| R[resolveWorkTags]
@@ -122,6 +134,8 @@ flowchart LR
   D -->|通过并写审核断言| R
   D -->|拒绝| U[保持原裁决]
 ```
+
+</details>
 
 **图表来源**：ledger-policy 路由中的 checkAssertion / resolveWorkTags / decideChangeRequest，以及 `src/ledger.ts::openChangeRequest/withdrawChangeRequest`；持久化顺序另见[申请状态](System-views#state-machine)。
 

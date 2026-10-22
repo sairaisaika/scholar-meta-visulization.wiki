@@ -5,7 +5,12 @@
 <a id="architecture"></a>
 ## 架构：五入口与注入边界
 
-```mermaid
+[![图解 1（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-1.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-1.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart TD
   UI["宿主浏览器或移动端"] --> Client["/client: createEvidenceClient"]
   UI --> Pure["根入口: 纯规则与展示"]
@@ -20,6 +25,8 @@ flowchart TD
   Ledger -->|"实现 WorkTagSource"| Ports
 ```
 
+</details>
+
 **图表来源**：`src/client.ts::createEvidenceClient`、`src/http.ts::createEvidenceHandler`、`src/service.ts::createEvidenceService`、`src/ports.ts::ExternalEvidenceSource/WorkTagSource`、`src/openalex.ts::createOpenAlexSource`、`src/tagging.ts::runTagger`、`src/ledger.ts::createTagLedger`。路由 `system-views` 定位本图；相关细节分别走 public-api / external-source / host-ports / tagger-contribution。
 
 模块箭头不等于独立服务。根入口是否允许依赖某代码，以实际导出和 boundary 检查为准。宿主模型到贡献、贡献到账本是可组合的调用路径，不表示引擎已托管模型或自动公开收包服务。
@@ -27,7 +34,12 @@ flowchart TD
 <a id="flow"></a>
 ## 流程：账本标签怎样进入统计
 
-```mermaid
+[![图解 2（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-2.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-2.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart TD
   A["宿主 listArticles 召回公开文章"] --> B["intakeArticles 验形"]
   B --> C{"配 workTags 且模式非 off 且有记录?"}
@@ -42,6 +54,8 @@ flowchart TD
   H --> I
 ```
 
+</details>
+
 **图表来源**：`src/service.ts::onsiteRecords`、`guard`；`src/ledger.ts::applyWorkTags`；`src/onsite.ts::applyReviewGate`，路由 ledger-integration。guard 仅指服务工厂包裹的数据方法，不包括任意宿主调用。
 
 召回必须先包含仅账本新增标签的文章；引擎不能补回宿主没返回的行。`onsiteRecords` 实际把非数组 rows 当作 `[]` 验形，不能笼统声称所有非法端口返回都会 unavailable。账本读取仅在条件满足时发生。cache 命中可能复用派生结果，图中展示重新计算路径；资格、标签或策略变化后的失效由接入方案处理。
@@ -49,7 +63,12 @@ flowchart TD
 <a id="sequence"></a>
 ## 时序：公共读口的三种失败边界
 
-```mermaid
+[![图解 3（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-3.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-3.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 sequenceDiagram
   participant C as createEvidenceClient
   participant H as createEvidenceHandler
@@ -74,6 +93,8 @@ sequenceDiagram
   end
 ```
 
+</details>
+
 **图表来源**：`src/client.ts::createEvidenceClient`、`src/http.ts::createEvidenceHandler`、`src/service.ts::getTagCounts` 方法实现、`onsiteRecords/guard`、`src/guards.ts::isEvidenceOnsiteCounts`。路由 public-api 定位服务/handler/client，ledger-integration 定位内部召回。此图只展开合法参数、开启路由且进入服务重算的路径；完整状态码见[API](Integration-and-API)。
 
 服务 `ServiceResult`、HTTP 状态与 SDK `data/null` 不同。旧 createEvidenceClient 不暴露细分错误码，也没有健康握手、前后台轮询、增量游标或订阅生命周期；这些需宿主自行设计，不能从参考 wiki 移植成“已有功能”。处理分发异常由 handler catch 返回 500；设置读取另有 catch 使用缺省。宿主 log 回调自身抛错不受“所有异常必转换”的保证。
@@ -81,7 +102,12 @@ sequenceDiagram
 <a id="data-model"></a>
 ## 数据模型：断言、申请与派生结论
 
-```mermaid
+[![图解 4（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-4.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-4.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 classDiagram
   class EvidenceTagActor {
     kind: person_or_model
@@ -117,6 +143,8 @@ classDiagram
   EvidenceTagAssertion ..> EvidenceWorkTag : resolveWorkTags
 ```
 
+</details>
+
 **图表来源**：`src/types.ts::EvidenceTagActor/EvidenceTagAssertion/EvidenceTagChangeRequest/EvidenceWorkTag`，`src/ledger.ts::resolveWorkTags/TagLedgerStore`。这是类型和语义关联，不是数据库 ER、外键约束或存储表设计。
 
 | 字段 / 权威 | 类型、单位与语义 | 改动影响 |
@@ -133,7 +161,12 @@ classDiagram
 <a id="deployment"></a>
 ## 部署：支持的接线，非线上实测
 
-```mermaid
+[![图解 5（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-5.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-5.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart LR
   subgraph Reader["宿主浏览器 / 移动端"]
     C["client + 纯展示"]
@@ -148,6 +181,8 @@ flowchart LR
   M -. "持久化与多实例协调由宿主提供" .-> DB["宿主自选数据库 / 共享缓存"]
 ```
 
+</details>
+
 **图表来源**：`package.json::exports/publishConfig`、`src/client.ts::EvidenceClientOptions`、`src/http.ts::EvidenceHandlerOptions`、`src/service.ts::EvidenceServiceOptions`、`src/openalex.ts::OpenAlexOptions`。路由 system-views / compatibility / host-ports。虚线是可选接线责任，没有声明本仓启动了数据库或部署了主机。
 
 五个入口是模块，不是五个进程。源码 package engines 声明 Node >=20，不等于任意宿主运行时均经部署验证。内存实现不持久、不保证多实例预算或事务。本仓没有 SMT 独立服务；具体 TLS、鉴权、端口和存储 schema 留在宿主工程。
@@ -155,7 +190,12 @@ flowchart LR
 <a id="state-machine"></a>
 ## 状态：修改申请与标签结论分开
 
-```mermaid
+[![图解 6（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-6.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-System-views-6.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 stateDiagram-v2
   [*] --> open: openChangeRequest 校验成功
   open --> accepted: accept / 人类且非本人且层级合格
@@ -165,6 +205,8 @@ stateDiagram-v2
   rejected --> rejected: 再 decide 或 withdraw / not_open
   withdrawn --> withdrawn: 再 decide 或 withdraw / not_open
 ```
+
+</details>
 
 **图表来源**：`src/ledger.ts::openChangeRequest/decideChangeRequest/withdrawChangeRequest/createTagLedger`，`src/types.ts::EVIDENCE_CHANGE_REQUEST_STATUSES`。状态指纯规则返回的申请值；持久化成功另有边界。路由 ledger-policy。
 

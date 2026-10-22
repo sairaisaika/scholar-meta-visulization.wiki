@@ -1,6 +1,11 @@
 # 架构与数据契约
 
-```mermaid
+[![图解 1（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Architecture-1.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Architecture-1.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart TD
   A[公开站内文章] --> B[验形 intakeArticle]
   M[词表或宿主模型] --> N[runTagger 验形]
@@ -14,6 +19,8 @@ flowchart TD
   R --> P[中英文视图模型]
   P --> U[宿主前端绘制]
 ```
+
+</details>
 
 **图表来源**：`src/onsite.ts::intakeArticle`、`src/tagging.ts::runTagger`、`src/ledger.ts::createTagLedger`、`src/service.ts::createEvidenceService`；这是可组合能力概览，不是所有调用都自动执行。具体责任、数据模型、部署与失败路径见[六视图](System-views)。
 

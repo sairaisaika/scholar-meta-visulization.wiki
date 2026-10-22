@@ -8,7 +8,12 @@
 
 这是主入口上的编辑侧纯函数，没有新 HTTP 路由、不出网、不写库。网站负责鉴权、存储、全文许可、模型提取、真实审核人与版本记录。公开前先落实网站自己的公开/审阅门槛，不能把 SDK 上的 reviewed 布尔值当身份验证。
 
-```mermaid
+[![图解 1（点击放大）](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Outcome-synthesis-1.svg)](https://raw.githubusercontent.com/wiki/sairaisaika/scholar-meta-visulization/assets/c42-Outcome-synthesis-1.svg)
+
+<details>
+<summary>查看 Mermaid 源码</summary>
+
+```text
 flowchart TB
   A[公开报告与结构化提取] --> B[intakeOutcomeRows 验形与出处]
   B --> C[报告到研究到结局比较时间点]
@@ -18,6 +23,8 @@ flowchart TB
   E -->|缺失或依赖或不支持| G[保留逐项结果与原因]
   H[SMT 标签断言与审核] -.检索和语义候选.-> A
 ```
+
+</details>
 
 本地流程图是补充；共享系统六视图仍见 [System-views](System-views)。关系箭头不代表 SMT 已经自动提取全文或已有写入接口。
 
